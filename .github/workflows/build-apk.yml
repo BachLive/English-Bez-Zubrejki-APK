@@ -179,18 +179,30 @@ jobs:
           EOF
 
       - name: Build and Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
           KEYSTORE="bach-release.keystore"
-          keytool -genkey -v -keystore "$KEYSTORE" -alias bach -keyalg RSA -keysize 2048 -validity 10000 -storepass bach2026 -keypass bach2026 -dname "CN=Bach, OU=Dev, O=Bach, L=City, S=State, C=RU"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          else
+            keytool -genkey -v -keystore "$KEYSTORE" -alias bach -keyalg RSA -keysize 2048 -validity 10000 -storepass bach2026 -keypass bach2026 -dname "CN=Bach, OU=Dev, O=Bach, L=City, S=State, C=RU"
+            cp "$KEYSTORE" ../bach-release.keystore
+            base64 -w 0 "$KEYSTORE" > ../keystore-base64.txt
+          fi
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
           "$BUILD_TOOLS/zipalign" -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
           "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:bach2026 --key-pass pass:bach2026 --out ../English-Bez-Zubrejki-signed.apk app-aligned.apk
 
-      - name: Upload Signed APK
+      - name: Upload Signed APK and Key
         uses: actions/upload-artifact@v4
         with:
-          name: English-Bez-Zubrejki-APK
-          path: English-Bez-Zubrejki-signed.apk
+          name: English-Bez-Zubrejki-Release
+          path: |
+            English-Bez-Zubrejki-signed.apk
+            bach-release.keystore
+            keystore-base64.txt
+          if-no-files-found: ignore
