@@ -32,7 +32,7 @@ jobs:
           npx cap init "Английский без зубрёжки" "ru.bach.english" --web-dir www
           npx cap add android
 
-            - name: Set App Icons
+      - name: Set App Icons
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for dir in android/app/src/main/res/mipmap-*; do
@@ -40,7 +40,6 @@ jobs:
             cp icon.png "$dir/ic_launcher_round.png"
             cp icon.png "$dir/ic_launcher_foreground.png"
           done
-
 
       - name: Configure Permissions and Native Voice + Mic
         run: |
