@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bach: Английский без зубрёжки</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <g id="butterfly-symbol">
+        <path d="M32 30 C22 10, 4 12, 8 30 C10 38, 22 38, 32 34 C42 38, 54 38, 56 30 C60 12, 42 10, 32 30 Z" />
+        <path d="M32 34 C20 38, 12 52, 22 56 C28 58, 31 46, 32 38 C33 46, 36 58, 42 56 C52 52, 44 38, 32 34 Z" />
+        <line x1="32" y1="22" x2="32" y2="48" />
+        <path d="M32 22 Q27 14 23 13 M32 22 Q37 14 41 13" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <section id="homeScreen" class="screen active">
+    <header class="top-bar">
+      <div class="top-group">
+        <button id="voiceToggle" class="glass pill-btn" title="Озвучка">🗣️</button>
+        <button id="themeToggle" class="glass pill-btn" title="Тема">☀️</button>
+        <button id="aboutBtn" class="glass pill-btn" title="О приложении">ℹ️</button>
+      </div>
+      <div class="glass stat-pill">✨ <span id="wordsLearned">0</span> слов</div>
+    </header>
+
+    <div class="hero">
+      <div class="butterfly-wrap">
+        <svg viewBox="0 0 64 64" class="hero-butterfly"><use href="#butterfly-symbol" /></svg>
+      </div>
+      <h1 class="app-title">Английский без зубрёжки</h1>
+      <p class="subtitle">от Bach • От нуля (A0) до свободной речи (B2)</p>
+      <div class="level-badge glass" id="levelBadge">Ступень A0 • Старт с нуля</div>
+    </div>
+
+    <div class="cards-list" id="courseList"></div>
+
+    <div class="bottom-area">
+      <button id="transBtn" class="glass nav-btn cyan">🎙️ Переводчик</button>
+      <button id="dictBtn" class="glass nav-btn pink">📓 Словарик</button>
+      <button id="reviewBtn" class="glass nav-btn violet">🧠 Ошибки (<span id="reviewCount">0</span>)</button>
+    </div>
+  </section>
+
+  <!-- СПИСОК УРОКОВ СТУПЕНИ -->
+  <section id="courseScreen" class="screen">
+    <header class="top-bar glass">
+      <button id="backHomeBtn" class="icon-btn">← Ступени</button>
+      <h2 id="courseTitle" class="screen-head">Ступень</h2>
+      <div style="width:74px"></div>
+    </header>
+    <div class="cards-list" id="lessonList"></div>
+  </section>
+
+  <!-- ГОЛОСОВОЙ ПЕРЕВОДЧИК -->
+  <section id="transScreen" class="screen">
+    <header class="top-bar glass">
+      <button id="backTransBtn" class="icon-btn">← Назад</button>
+      <h2 class="screen-head">🎙️ Умный переводчик</h2>
+      <div style="width:68px"></div>
+    </header>
+    <div class="stage-area">
+      <div class="glass task-card">
+        <div class="lang-switch">
+          <button id="dirRuEn" class="lang-tab active">Русский → English</button>
+          <button id="dirEnRu" class="lang-tab">English → Русский</button>
+        </div>
+        <textarea id="transInput" class="trans-area" rows="3" placeholder="Нажмите на микрофон и скажите фразу или введите текст..."></textarea>
+        <div class="audio-row">
+          <button id="micBtn" class="mic-btn">🎙️ Говорить</button>
+          <button id="doTransBtn" class="primary-btn" style="flex:1">Перевести</button>
+        </div>
+        <div id="transResultBox" class="tutor-box" style="display:none">
+          <div id="transModeTag" style="font-size:11.5px; color:var(--cyan); font-weight:700; margin-bottom:4px"></div>
+          <div id="transOutput" style="font-size:19px; font-weight:800; margin-bottom:6px"></div>
+          <div id="transExtra" style="font-size:13px; color:var(--text-sub); margin-bottom:10px"></div>
+          <div class="audio-row">
+            <button id="speakTransBtn" class="audio-btn">🔊 Озвучить</button>
+            <button id="saveTransBtn" class="audio-btn">➕ В словарик</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- МОЙ СЛОВАРИК -->
+  <section id="dictScreen" class="screen">
+    <header class="top-bar glass">
+      <button id="backDictBtn" class="icon-btn">← Назад</button>
+      <h2 class="screen-head">📓 Мой словарик</h2>
+      <span id="dictTotal" class="step-badge">0</span>
+    </header>
+    <div style="padding:8px 14px 2px; max-width:480px; width:100%; margin:0 auto">
+      <input id="dictSearch" class="search-input glass" type="text" placeholder="🔍 Поиск слова на русском или английском..." />
+    </div>
+    <div class="cards-list" id="dictList"></div>
+  </section>
+
+  <!-- ЭКРАН ЗАНЯТИЯ -->
+  <section id="lessonScreen" class="screen">
+    <header class="top-bar glass">
+      <button id="exitLessonBtn" class="icon-btn">✕ Выйти</button>
+      <div class="progress-track"><div class="progress-fill" id="lessonProgress"></div></div>
+      <span id="stepBadge" class="step-badge">1/10</span>
+    </header>
+    <main class="stage-area" id="stageArea"></main>
+  </section>
+
+  <!-- ОКНО ЗАВЕРШЕНИЯ -->
+  <div id="winModal" class="modal">
+    <div class="modal-card glass">
+      <svg viewBox="0 0 64 64" class="win-butterfly"><use href="#butterfly-symbol" /></svg>
+      <h2>Занятие завершено!</h2>
+      <p id="winSummary" class="modal-sub"></p>
+      <button id="winContinueBtn" class="primary-btn">К списку уроков</button>
+    </div>
+  </div>
+
+  <!-- О ПРИЛОЖЕНИИ -->
+  <div id="aboutModal" class="modal">
+    <div class="modal-card glass" style="text-align:left">
+      <h3 style="text-align:center; margin-top:0">Английский без зубрёжки</h3>
+      <p style="font-size:13px; line-height:1.45">
+        <b>Разработчик:</b> Bach<br>
+        <b>Программа:</b> Полный курс от нуля (A0) до продвинутого уровня (B2) + голосовой переводчик.<br><br>
+        <b>Конфиденциальность:</b><br>
+        Весь прогресс и словарик хранятся локально на устройстве. Микрофон используется только по вашему нажатию для распознавания речи.
+      </p>
+      <button id="closeAboutBtn" class="primary-btn">Понятно</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>const COURSES = [];</script>
+  <script src="stage_a0.js"></script>
+  <script src="stage_a1.js"></script>
+  <script src="stage_a2.js"></script>
+  <script src="stage_b1.js"></script>
+  <script src="stage_b2.js"></script>
+  <script src="stage_travel.js"></script>
+  <script src="voice.js"></script>
+  <script src="translator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
